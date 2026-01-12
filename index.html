@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS - Tactical Intelligence Protocol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght:500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #e8d5c4;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 3em;
+            font-weight: 700;
+            color: #FF6B35;
+            text-transform: uppercase;
+            letter-spacing: 12px;
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+            margin-bottom: 15px;
+        }
+
+        .header h1::before {
+            content: '[ ';
+            color: #d4a574;
+        }
+
+        .header h1::after {
+            content: ' ]';
+            color: #d4a574;
+        }
+
+        .header .tagline {
+            font-family: 'Rajdhani', sans-serif;
+            color: #8a7a6a;
+            font-size: 1.3em;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .input-section {
+            background: rgba(26, 22, 18, 0.6);
+            border: 2px solid #8a7a6a;
+            padding: 30px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .input-section::before,
+        .input-section::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border: 3px solid #d4a574;
+        }
+
+        .input-section::before {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .input-section::after {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .input-label {
+            font-family: 'Rajdhani', sans-serif;
+            color: #d4a574;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .input-label::before {
+            content: '> ';
+            color: #cc5428;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: center; /* vertically center textarea and button */
+        }
+
+        .input-box {
+            flex: 1;
+            min-width: 0; /* allow flex child to shrink in a row */
+            min-height: 42px;
+            max-height: 40vh; /* prevent it from taking over the whole screen */
+            background: #0a0a0a;
+            border: 2px solid #8a7a6a;
+            padding: 12px 16px;
+            color: #e8d5c4;
+            font-size: 1.1em;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-y: hidden; /* hide native scrollbars; JS will expand */
+            resize: none; /* let JS control height */
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+
+        .input-box:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 107, 53, 0.4);
+            border-color: #FF6B35;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF6B35 0%, #cc5428 100%);
+            border: none;
+            padding: 15px 30px;
+            color: #0a0a0a;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .compass-panel {
+            background: rgba(26, 22, 18, 0.8);
+            border: 2px solid #8a7a6a;
+            padding: 30px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .compass-panel.thinking {
+            border-color: #cc5428;
+            animation: tactical-pulse 2s infinite;
+        }
+
+        @keyframes tactical-pulse {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(204, 84, 40, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(204, 84, 40, 0.6);
+            }
+        }
+
+        .compass-panel.complete {
+            border-color: #cc8844;
+        }
+
+        .compass-panel::before,
+        .compass-panel::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d4a574;
+        }
+
+        .compass-panel::before {
+            top: -2px;
+            left: -2px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .compass-panel::after {
+            bottom: -2px;
+            right: -2px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(138, 122, 106, 0.2);
+        }
+
+        .panel-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #8a7a6a;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .compass-panel.thinking .panel-title,
+        .compass-panel.complete .panel-title {
+            color: #FF6B35;
+        }
+
+        .status {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 5px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #5a5a5a;
+        }
+
+        .status.idle {
+            color: #8a7a6a;
+        }
+
+        .status.thinking {
+            color: #cc5428;
+            border-color: #cc5428;
+        }
+
+        .status.complete {
+            color: #cc8844;
+            border-color: #cc8844;
+        }
+
+        .output {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(138, 122, 106, 0.2);
+            border-left: 3px solid #8a7a6a;
+            padding: 20px;
+            min-height: 150px;
+            color: #c8b5a4;
+            line-height: 1.6;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            white-space: pre-wrap;
+        }
+
+        .compass-panel.complete .output {
+            border-left-color: #cc8844;
+        }
+
+        .empty-state {
+            color: #6a5a4a;
+            font-style: italic;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+                letter-spacing: 6px;
+            }
+
+            .input-wrapper {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;  /* ADD THIS LINE */
+}
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>JARVIS</h1>
+            <div class="tagline">Tactical Intelligence Protocol</div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-label">Command Input</div>
+            <div class="input-wrapper">
+                <textarea
+                    id="observationInput"
+                    class="input-box"
+                    placeholder="Enter your observation..."
+                    rows="1"
+                ></textarea>
+                <button id="activateBtn" class="btn">Activate Compass</button>
+            </div>
+        </div>
+
+        <div id="compassPanel" class="compass-panel">
+            <div class="panel-header">
+                <div class="panel-title">🧭 COMPASS - Sensing Cluster</div>
+                <div id="status" class="status idle">IDLE</div>
+            </div>
+            <div id="output" class="output">
+                <div class="empty-state">[ AWAITING INPUT ]</div>
+            </div>
+        </div>
+        <!-- ARCHITECT PANEL -->
+        <div id="architectPanel" class="compass-panel" style="display: none;">
+            <div class="panel-header">
+                <div class="panel-title">🏗️ ARCHITECT - Creation Cluster</div>
+                <div id="architectStatus" class="status idle">IDLE</div>
+            </div>
+            <div id="architectOutput" class="output">
+                <div class="empty-state">[ AWAITING COMPASS DETECTION ]</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- CONDUCTOR PANEL -->
+        <div id="conductorPanel" class="compass-panel" style="display: none;">
+            <div class="panel-header">
+                <div class="panel-title">🎯 CONDUCTOR - Execution Cluster</div>
+                <div id="conductorStatus" class="status idle">IDLE</div>
+            </div>
+            <div id="conductorOutput" class="output">
+                <div class="empty-state">[ AWAITING ARCHITECT PLAN ]</div>
+            </div>
+        </div>
+        <!-- SAGE PANEL -->
+    <div id="sagePanel" class="compass-panel" style="display: none;">
+        <div class="panel-header">
+            <div class="panel-title">🔮 SAGE - Learning Cluster</div>
+            <div id="sageStatus" class="status idle">IDLE</div>
+        </div>
+        <div id="sageOutput" class="output">
+            <div class="empty-state">[ AWAITING CONDUCTOR EXECUTION ]</div>
+        </div>
+    </div>
+    <script>
+        const observationInput = document.getElementById('observationInput');
+        const activateBtn = document.getElementById('activateBtn');
+        const compassPanel = document.getElementById('compassPanel');
+        const status = document.getElementById('status');
+        const output = document.getElementById('output');
+
+        // Auto-resize textarea (expand downwards) and submission shortcut (Ctrl/Cmd+Enter)
+        function autoResize(el) {
+            el.style.height = 'auto';
+            const max = Math.floor(window.innerHeight * 0.4); // cap at 40vh
+            el.style.height = Math.min(el.scrollHeight, max) + 'px';
+        }
+
+        observationInput.addEventListener('input', () => autoResize(observationInput));
+        window.addEventListener('load', () => autoResize(observationInput));
+
+        // Submit on Ctrl/Cmd + Enter so plain Enter inserts new line
+        observationInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !activateBtn.disabled) {
+                activateCompass();
+            }
+        });
+
+        activateBtn.addEventListener('click', activateCompass);
+
+        async function activateCompass() {
+            const observation = observationInput.value.trim();
+            
+            if (!observation) {
+                alert('Please enter an observation');
+                return;
+            }
+
+            activateBtn.disabled = true;
+            compassPanel.className = 'compass-panel thinking';
+            status.className = 'status thinking';
+            status.textContent = 'THINKING';
+            output.innerHTML = '<div style="color: #cc5428;">● Processing observation...</div>';
+
+            try {
+                console.log('Calling Compass API...');
+                
+                const response = await fetch('http://localhost:3000/api/compass', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        observation: observation
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    compassPanel.className = 'compass-panel complete';
+                    status.className = 'status complete';
+                    status.textContent = 'COMPLETE';
+                    output.textContent = data.response;
+                    
+                    console.log('✅ Compass response received');
+                    
+                    // Automatically activate Architect
+                    setTimeout(() => {
+                        activateArchitect(data.response);
+                    }, 1000);
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+
+            } catch (error) {
+                console.error('Compass error:', error);
+                
+                compassPanel.className = 'compass-panel';
+                status.className = 'status idle';
+                status.textContent = 'ERROR';
+                output.innerHTML = `<div style="color: #ff4444;">
+ERROR: ${error.message}
+
+Possible causes:
+- Backend server not running
+- LM Studio not running
+- Network connection issue
+
+Check console for details.
+                </div>`;
+            } finally {
+                activateBtn.disabled = false;
+            }
+        }
+
+        async function activateArchitect(compassResponse) {
+            const architectPanel = document.getElementById('architectPanel');
+            const architectStatus = document.getElementById('architectStatus');
+            const architectOutput = document.getElementById('architectOutput');
+            
+            // Show Architect panel
+            architectPanel.style.display = 'block';
+            
+            // Set thinking state
+            architectPanel.className = 'compass-panel thinking';
+            architectStatus.className = 'status thinking';
+            architectStatus.textContent = 'THINKING';
+            architectOutput.innerHTML = '<div style="color: #cc5428;">● Designing event plan...</div>';
+
+            try {
+                console.log('Calling Architect API...');
+                
+                const response = await fetch('http://localhost:3000/api/architect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        compassDetection: compassResponse
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    architectPanel.className = 'compass-panel complete';
+                    architectStatus.className = 'status complete';
+                    architectStatus.textContent = 'COMPLETE';
+                    architectOutput.textContent = data.response;
+                    
+                    console.log('✅ Architect response received');
+                    // Automatically activate Conductor
+                    setTimeout(() => {
+                        activateConductor(compassResponse, data.response);
+                    }, 1000);
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+
+            } catch (error) {
+                console.error('Architect error:', error);
+                
+                architectPanel.className = 'compass-panel';
+                architectStatus.className = 'status idle';
+                architectStatus.textContent = 'ERROR';
+                architectOutput.innerHTML = `<div style="color: #ff4444;">
+ERROR: ${error.message}
+
+Architect could not process the detection.
+                </div>`;
+            }
+        }
+
+        async function activateConductor(compassResponse, architectResponse) {
+            const conductorPanel = document.getElementById('conductorPanel');
+            const conductorStatus = document.getElementById('conductorStatus');
+            const conductorOutput = document.getElementById('conductorOutput');
+            
+            conductorPanel.style.display = 'block';
+            
+            conductorPanel.className = 'compass-panel thinking';
+            conductorStatus.className = 'status thinking';
+            conductorStatus.textContent = 'THINKING';
+            conductorOutput.innerHTML = '<div style="color: #cc5428;">● Creating execution checklists...</div>';
+
+            try {
+                console.log('Calling Conductor API...');
+                
+                const response = await fetch('http://localhost:3000/api/conductor', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        architectPlan: architectResponse
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    conductorPanel.className = 'compass-panel complete';
+                    conductorStatus.className = 'status complete';
+                    conductorStatus.textContent = 'COMPLETE';
+                    conductorOutput.textContent = data.response;
+                    
+                    console.log('✅ Conductor response received');
+
+                    // Automatically activate Sage
+                setTimeout(() => {
+                    activateSage(compassResponse, architectResponse);
+                }, 1000);
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+                
+
+            } catch (error) {
+                console.error('Conductor error:', error);
+                
+                conductorPanel.className = 'compass-panel';
+                conductorStatus.className = 'status idle';
+                conductorStatus.textContent = 'ERROR';
+                conductorOutput.textContent = 'ERROR: ' + error.message;
+            }
+        }
+        
+        
+                async function activateSage(compassResponse, architectResponse) {
+            const sagePanel = document.getElementById('sagePanel');
+            const sageStatus = document.getElementById('sageStatus');
+            const sageOutput = document.getElementById('sageOutput');
+            
+            sagePanel.style.display = 'block';
+            
+            sagePanel.className = 'compass-panel thinking';
+            sageStatus.className = 'status thinking';
+            sageStatus.textContent = 'ANALYZING';
+            sageOutput.innerHTML = '<div style="color: #cc5428;">● Querying past events and memory...</div>';
+
+            try {
+                console.log('Calling Sage API...');
+                
+                // Extract void type from compass response
+                const voidTypeMatch = compassResponse.match(/Type:\s*(\w+(?:\s+\w+)?)/i);
+                const voidType = voidTypeMatch ? voidTypeMatch[1].toLowerCase().replace(/\s+voids?/g, '').trim() : 'unknown';
+                
+                const severityMatch = compassResponse.match(/Severity:\s*(\w+)/i);
+                const voidSeverity = severityMatch ? severityMatch[1].toUpperCase() : 'MEDIUM';
+                
+                const response = await fetch('http://localhost:3000/api/sage/advice', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        void_description: compassResponse,
+                        void_type: voidType,
+                        void_severity: voidSeverity
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    sagePanel.className = 'compass-panel complete';
+                    sageStatus.className = 'status complete';
+                    sageStatus.textContent = 'COMPLETE';
+                    
+                    // Format the output nicely
+                    let output = '▸ SAGE INSIGHTS\n\n';
+                    
+                    if (data.has_insights) {
+                        output += data.recommendations;
+                        
+                        // Add stats if available
+                        if (data.stats) {
+                            output += `\n\n▸ HISTORICAL DATA\n`;
+                            output += `  Total similar events: ${data.stats.total_similar_events}\n`;
+                            output += `  Success rate: ${data.stats.success_rate}\n`;
+                        }
+                    } else {
+                        output += 'No past similar events found. This will be the first!\n';
+                        output += 'Sage will learn from this event once executed.';
+                    }
+                    
+                    sageOutput.textContent = output;
+                    
+                    console.log('✅ Sage insights received');
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+
+            } catch (error) {
+                console.error('Sage error:', error);
+                
+                sagePanel.className = 'compass-panel complete';
+                sageStatus.className = 'status complete';
+                sageStatus.textContent = 'LIMITED';
+                sageOutput.innerHTML = `<div style="color: #cc8844;">
+⚠️ Sage memory unavailable (continuing with limited context)
+
+${error.message}
+
+Event planning can proceed - Sage will learn once executed.
+                </div>`;
+            }
+        }
+    </script>
+</body>
+</html>

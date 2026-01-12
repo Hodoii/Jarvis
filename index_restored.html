@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS - Tactical Intelligence Protocol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght:500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #e8d5c4;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 3em;
+            font-weight: 700;
+            color: #FF6B35;
+            text-transform: uppercase;
+            letter-spacing: 12px;
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+            margin-bottom: 15px;
+        }
+
+        .header h1::before {
+            content: '[ ';
+            color: #d4a574;
+        }
+
+        .header h1::after {
+            content: ' ]';
+            color: #d4a574;
+        }
+
+        .header .tagline {
+            font-family: 'Rajdhani', sans-serif;
+            color: #8a7a6a;
+            font-size: 1.3em;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .input-section {
+            background: rgba(26, 22, 18, 0.6);
+            border: 2px solid #8a7a6a;
+            padding: 30px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .input-section::before,
+        .input-section::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border: 3px solid #d4a574;
+        }
+
+        .input-section::before {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .input-section::after {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .input-label {
+            font-family: 'Rajdhani', sans-serif;
+            color: #d4a574;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .input-label::before {
+            content: '> ';
+            color: #cc5428;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-box {
+            flex: 1;
+            background: #0a0a0a;
+            border: 2px solid #8a7a6a;
+            padding: 15px 20px;
+            color: #e8d5c4;
+            font-size: 1.1em;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .input-box:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 107, 53, 0.4);
+            border-color: #FF6B35;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF6B35 0%, #cc5428 100%);
+            border: none;
+            padding: 15px 30px;
+            color: #0a0a0a;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .compass-panel {
+            background: rgba(26, 22, 18, 0.8);
+            border: 2px solid #8a7a6a;
+            padding: 30px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .compass-panel.thinking {
+            border-color: #cc5428;
+            animation: tactical-pulse 2s infinite;
+        }
+
+        @keyframes tactical-pulse {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(204, 84, 40, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(204, 84, 40, 0.6);
+            }
+        }
+
+        .compass-panel.complete {
+            border-color: #cc8844;
+        }
+
+        .compass-panel::before,
+        .compass-panel::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d4a574;
+        }
+
+        .compass-panel::before {
+            top: -2px;
+            left: -2px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .compass-panel::after {
+            bottom: -2px;
+            right: -2px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(138, 122, 106, 0.2);
+        }
+
+        .panel-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #8a7a6a;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .compass-panel.thinking .panel-title,
+        .compass-panel.complete .panel-title {
+            color: #FF6B35;
+        }
+
+        .status {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 5px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #5a5a5a;
+        }
+
+        .status.idle {
+            color: #8a7a6a;
+        }
+
+        .status.thinking {
+            color: #cc5428;
+            border-color: #cc5428;
+        }
+
+        .status.complete {
+            color: #cc8844;
+            border-color: #cc8844;
+        }
+
+        .output {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(138, 122, 106, 0.2);
+            border-left: 3px solid #8a7a6a;
+            padding: 20px;
+            min-height: 150px;
+            color: #c8b5a4;
+            line-height: 1.6;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            white-space: pre-wrap;
+        }
+
+        .compass-panel.complete .output {
+            border-left-color: #cc8844;
+        }
+
+        .empty-state {
+            color: #6a5a4a;
+            font-style: italic;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+                letter-spacing: 6px;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>JARVIS</h1>
+            <div class="tagline">Tactical Intelligence Protocol</div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-label">Command Input</div>
+            <div class="input-wrapper">
+                <input
+                    type="text"
+                    id="observationInput"
+                    class="input-box"
+                    placeholder="Enter your observation..."
+                >
+                <button id="activateBtn" class="btn">Activate Compass</button>
+            </div>
+        </div>
+
+        <div id="compassPanel" class="compass-panel">
+            <div class="panel-header">
+                <div class="panel-title">🧭 COMPASS - Sensing Cluster</div>
+                <div id="status" class="status idle">IDLE</div>
+            </div>
+            <div id="output" class="output">
+                <div class="empty-state">[ AWAITING INPUT ]</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const observationInput = document.getElementById('observationInput');
+        const activateBtn = document.getElementById('activateBtn');
+        const compassPanel = document.getElementById('compassPanel');
+        const status = document.getElementById('status');
+        const output = document.getElementById('output');
+
+        // Allow Enter key to activate
+        observationInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !activateBtn.disabled) {
+                activateCompass();
+            }
+        });
+
+        activateBtn.addEventListener('click', activateCompass);
+
+        async function activateCompass() {
+            const observation = observationInput.value.trim();
+            
+            if (!observation) {
+                alert('Please enter an observation');
+                return;
+            }
+
+            // Set thinking state
+            activateBtn.disabled = true;
+            compassPanel.className = 'compass-panel thinking';
+            status.className = 'status thinking';
+            status.textContent = 'THINKING';
+            output.innerHTML = '<div style="color: #cc5428;">● Processing observation...</div>';
+
+            try {
+                console.log('Calling Compass API...');
+                
+                const response = await fetch('http://localhost:3000/api/compass', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        observation: observation
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Success - show response
+                    compassPanel.className = 'compass-panel complete';
+                    status.className = 'status complete';
+                    status.textContent = 'COMPLETE';
+                    output.textContent = data.response;
+                    
+                    console.log('✅ Compass response received');
+                } else {
+                    // Error from API
+                    throw new Error(data.error || 'Unknown error');
+                }
+
+            } catch (error) {
+                console.error('Compass error:', error);
+                
+                compassPanel.className = 'compass-panel';
+                status.className = 'status idle';
+                status.textContent = 'ERROR';
+                output.innerHTML = `<div style="color: #ff4444;">
+ERROR: ${error.message}
+
+Possible causes:
+- Backend server not running
+- LM Studio not running
+- Network connection issue
+
+Check console for details.
+                </div>`;
+            } finally {
+                activateBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
